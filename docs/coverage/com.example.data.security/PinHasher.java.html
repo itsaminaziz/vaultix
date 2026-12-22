@@ -1,0 +1,286 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PinHasher.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.example.data.security</a> &gt; <span class="el_source">PinHasher.java</span></div><h1>PinHasher.java</h1><pre class="source lang-java linenums">package com.example.data.security;
+
+import com.example.domain.exception.InvalidPatternException;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.security.spec.InvalidKeySpecException;
+import java.util.Arrays;
+import java.util.Base64;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import javax.crypto.SecretKeyFactory;
+import javax.crypto.spec.PBEKeySpec;
+
+/**
+ * Cryptographic PIN &amp;amp; Pattern hasher with constant-time equality checks.
+ */
+public class PinHasher {
+
+<span class="fc" id="L21">    private static final Logger LOGGER = Logger.getLogger(PinHasher.class.getName());</span>
+
+    public static final int MIN_PATTERN_LENGTH = 4;
+    public static final int MAX_PATTERN_LENGTH = 9;
+    public static final int DEFAULT_ITERATIONS = 4_000;
+    private static final int FAST_SHA256_ROUNDS = 64;
+
+    private static final int SALT_LENGTH_BYTES = 16;
+    private static final int KEY_LENGTH_BITS = 256;
+    private static final String ALGORITHM = &quot;PBKDF2WithHmacSHA256&quot;;
+
+<span class="fc" id="L32">    public enum PatternValidationError {</span>
+<span class="fc" id="L33">        INVALID_NODES,</span>
+<span class="fc" id="L34">        DUPLICATE_NODES,</span>
+<span class="fc" id="L35">        TOO_SHORT_OR_LONG</span>
+    }
+
+    public static final class HashedPattern {
+        public final String hashBase64;
+        public final String saltBase64;
+        public final int iterations;
+        public final int patternLength;
+
+<span class="fc" id="L44">        public HashedPattern(String hashBase64, String saltBase64, int iterations, int patternLength) {</span>
+<span class="fc" id="L45">            this.hashBase64 = hashBase64;</span>
+<span class="fc" id="L46">            this.saltBase64 = saltBase64;</span>
+<span class="fc" id="L47">            this.iterations = iterations;</span>
+<span class="fc" id="L48">            this.patternLength = patternLength;</span>
+<span class="fc" id="L49">        }</span>
+    }
+
+    private final int iterations;
+    private final SecureRandom secureRandom;
+
+    public PinHasher() {
+<span class="fc" id="L56">        this(DEFAULT_ITERATIONS, new SecureRandom());</span>
+<span class="fc" id="L57">    }</span>
+
+<span class="fc" id="L59">    public PinHasher(int iterations, SecureRandom secureRandom) {</span>
+<span class="fc" id="L60">        this.iterations = iterations;</span>
+<span class="fc" id="L61">        this.secureRandom = secureRandom;</span>
+<span class="fc" id="L62">    }</span>
+
+    /**
+     * Validates a 3x3 pattern sequence encoded with unique node characters '1'..'9'
+     * of length {@link #MIN_PATTERN_LENGTH} to {@link #MAX_PATTERN_LENGTH}.
+     */
+    public PatternValidationError validatePattern(String pattern) {
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        if (pattern == null) return PatternValidationError.TOO_SHORT_OR_LONG;</span>
+<span class="fc" id="L70">        boolean[] seen = new boolean[10];</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        for (int i = 0; i &lt; pattern.length(); i++) {</span>
+<span class="fc" id="L72">            char c = pattern.charAt(i);</span>
+<span class="fc bfc" id="L73" title="All 4 branches covered.">            if (c &lt; '1' || c &gt; '9') {</span>
+<span class="fc" id="L74">                return PatternValidationError.INVALID_NODES;</span>
+            }
+<span class="fc" id="L76">            int node = c - '0';</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">            if (seen[node]) {</span>
+<span class="fc" id="L78">                return PatternValidationError.DUPLICATE_NODES;</span>
+            }
+<span class="fc" id="L80">            seen[node] = true;</span>
+        }
+<span class="pc bpc" id="L82" title="1 of 4 branches missed.">        if (pattern.length() &lt; MIN_PATTERN_LENGTH || pattern.length() &gt; MAX_PATTERN_LENGTH) {</span>
+<span class="fc" id="L83">            return PatternValidationError.TOO_SHORT_OR_LONG;</span>
+        }
+<span class="fc" id="L85">        return null;</span>
+    }
+
+    /**
+     * Enforces pattern validation preconditions and throws {@link InvalidPatternException}
+     * if the supplied pattern violates any rule.
+     *
+     * @param pattern candidate pattern sequence of unique digits '1'..'9'
+     * @throws InvalidPatternException if pattern is null, wrong length, out of range, or has duplicates
+     */
+    public void requireValidPattern(String pattern) {
+<span class="fc" id="L96">        PatternValidationError error = validatePattern(pattern);</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">        if (error != null) {</span>
+<span class="fc" id="L98">            LOGGER.log(Level.WARNING, &quot;Rejected invalid pattern due to: {0}&quot;, error);</span>
+<span class="fc" id="L99">            throw new InvalidPatternException(error, &quot;Invalid pattern: &quot; + error.name());</span>
+        }
+<span class="fc" id="L101">    }</span>
+
+    /**
+     * Computes the collinear-expanded 3x3 swipe sequence for a tap pattern.
+     * Example: tapping corners &quot;1397&quot; expands to &quot;1236987&quot; when swiped with straight lines,
+     * ensuring joining the nodes in the correct pattern always matches reliably for Decoy Mode.
+     */
+    public static String expandCollinearPattern(String pattern) {
+<span class="fc bfc" id="L109" title="All 4 branches covered.">        if (pattern == null || pattern.length() &lt; 2) {</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">            return pattern != null ? pattern : &quot;&quot;;</span>
+        }
+<span class="fc" id="L112">        StringBuilder sb = new StringBuilder(9);</span>
+<span class="fc" id="L113">        boolean[] visited = new boolean[10];</span>
+
+<span class="fc" id="L115">        int prev = pattern.charAt(0) - '0';</span>
+<span class="pc bpc" id="L116" title="1 of 4 branches missed.">        if (prev &lt; 1 || prev &gt; 9) return pattern;</span>
+<span class="fc" id="L117">        sb.append((char) ('0' + prev));</span>
+<span class="fc" id="L118">        visited[prev] = true;</span>
+
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        for (int i = 1; i &lt; pattern.length(); i++) {</span>
+<span class="fc" id="L121">            int curr = pattern.charAt(i) - '0';</span>
+<span class="pc bpc" id="L122" title="2 of 4 branches missed.">            if (curr &lt; 1 || curr &gt; 9) return pattern;</span>
+
+<span class="fc" id="L124">            int r1 = (prev - 1) / 3;</span>
+<span class="fc" id="L125">            int c1 = (prev - 1) % 3;</span>
+<span class="fc" id="L126">            int r2 = (curr - 1) / 3;</span>
+<span class="fc" id="L127">            int c2 = (curr - 1) % 3;</span>
+
+<span class="pc bpc" id="L129" title="2 of 4 branches missed.">            if (((r1 + r2) % 2 == 0) &amp;&amp; ((c1 + c2) % 2 == 0)) {</span>
+<span class="fc" id="L130">                int midRow = (r1 + r2) / 2;</span>
+<span class="fc" id="L131">                int midCol = (c1 + c2) / 2;</span>
+<span class="fc" id="L132">                int midNode = midRow * 3 + midCol + 1;</span>
+<span class="pc bpc" id="L133" title="3 of 6 branches missed.">                if (midNode &gt;= 1 &amp;&amp; midNode &lt;= 9 &amp;&amp; !visited[midNode]) {</span>
+<span class="fc" id="L134">                    sb.append((char) ('0' + midNode));</span>
+<span class="fc" id="L135">                    visited[midNode] = true;</span>
+                }
+            }
+
+<span class="pc bpc" id="L139" title="1 of 2 branches missed.">            if (!visited[curr]) {</span>
+<span class="fc" id="L140">                sb.append((char) ('0' + curr));</span>
+<span class="fc" id="L141">                visited[curr] = true;</span>
+            }
+<span class="fc" id="L143">            prev = curr;</span>
+        }
+<span class="fc" id="L145">        return sb.toString();</span>
+    }
+
+    /**
+     * Derives a salted PBKDF2-HMAC-SHA256 hash for a validated pattern.
+     *
+     * &lt;p&gt;&lt;b&gt;Precondition:&lt;/b&gt; {@code pattern} must satisfy {@link #requireValidPattern(String)}.&lt;/p&gt;
+     * &lt;p&gt;&lt;b&gt;Postcondition:&lt;/b&gt; Returned {@link HashedPattern} has non-empty Base64 hash and salt
+     * and positive iteration count.&lt;/p&gt;
+     * &lt;p&gt;&lt;b&gt;Invariant:&lt;/b&gt; {@code iterations &gt; 0} and salt length equals {@value #SALT_LENGTH_BYTES} bytes.&lt;/p&gt;
+     */
+    public HashedPattern hashPattern(String pattern) {
+        // Precondition
+<span class="fc" id="L158">        requireValidPattern(pattern);</span>
+
+<span class="fc" id="L160">        byte[] salt = new byte[SALT_LENGTH_BYTES];</span>
+<span class="fc" id="L161">        secureRandom.nextBytes(salt);</span>
+<span class="fc" id="L162">        byte[] derived = deriveKey(pattern.toCharArray(), salt, iterations);</span>
+<span class="fc" id="L163">        HashedPattern result = new HashedPattern(</span>
+<span class="fc" id="L164">                Base64.getEncoder().encodeToString(derived),</span>
+<span class="fc" id="L165">                Base64.getEncoder().encodeToString(salt),</span>
+                iterations,
+<span class="fc" id="L167">                pattern.length()</span>
+        );
+
+        // Postconditions and invariants
+<span class="pc bpc" id="L171" title="2 of 4 branches missed.">        assert result.hashBase64 != null &amp;&amp; !result.hashBase64.isEmpty();</span>
+<span class="pc bpc" id="L172" title="2 of 4 branches missed.">        assert result.saltBase64 != null &amp;&amp; !result.saltBase64.isEmpty();</span>
+<span class="pc bpc" id="L173" title="1 of 2 branches missed.">        assert result.iterations &gt; 0;</span>
+<span class="pc bpc" id="L174" title="1 of 2 branches missed.">        assert result.patternLength == pattern.length();</span>
+<span class="fc" id="L175">        LOGGER.log(Level.INFO, &quot;Derived PBKDF2 pattern hash (length={0})&quot;, pattern.length());</span>
+<span class="fc" id="L176">        return result;</span>
+    }
+
+    public boolean verifyPattern(String candidatePattern, HashedPattern stored) {
+<span class="fc bfc" id="L180" title="All 4 branches covered.">        if (candidatePattern == null || stored == null) return false;</span>
+        byte[] salt;
+        byte[] expectedHash;
+        try {
+<span class="fc" id="L184">            salt = Base64.getDecoder().decode(stored.saltBase64);</span>
+<span class="fc" id="L185">            expectedHash = Base64.getDecoder().decode(stored.hashBase64);</span>
+<span class="fc" id="L186">        } catch (IllegalArgumentException e) {</span>
+<span class="fc" id="L187">            LOGGER.log(Level.WARNING, &quot;Malformed Base64 stored pattern hash&quot;, e);</span>
+<span class="fc" id="L188">            return false;</span>
+<span class="fc" id="L189">        }</span>
+<span class="fc" id="L190">        byte[] actualHash = deriveKey(candidatePattern.toCharArray(), salt, stored.iterations);</span>
+<span class="fc" id="L191">        return constantTimeEquals(actualHash, expectedHash);</span>
+    }
+
+    /**
+     * Derives a fast salted SHA-256 verifier for zero-latency pattern checking.
+     *
+     * &lt;p&gt;&lt;b&gt;Precondition:&lt;/b&gt; {@code secret} must be non-null and non-empty.&lt;/p&gt;
+     * &lt;p&gt;&lt;b&gt;Postcondition:&lt;/b&gt; Returned hash and salt are non-empty Base64 strings.&lt;/p&gt;
+     */
+    public HashedPattern hashFast(String secret) {
+        // Precondition
+<span class="fc bfc" id="L202" title="All 4 branches covered.">        if (secret == null || secret.isEmpty()) {</span>
+<span class="fc" id="L203">            throw new InvalidPatternException(</span>
+                    PatternValidationError.TOO_SHORT_OR_LONG,
+                    &quot;Secret pattern cannot be null or empty&quot;
+            );
+        }
+<span class="fc" id="L208">        byte[] salt = new byte[SALT_LENGTH_BYTES];</span>
+<span class="fc" id="L209">        secureRandom.nextBytes(salt);</span>
+<span class="fc" id="L210">        byte[] digest = deriveFastSha256(secret, salt);</span>
+<span class="fc" id="L211">        HashedPattern result = new HashedPattern(</span>
+<span class="fc" id="L212">                Base64.getEncoder().encodeToString(digest),</span>
+<span class="fc" id="L213">                Base64.getEncoder().encodeToString(salt),</span>
+                FAST_SHA256_ROUNDS,
+<span class="fc" id="L215">                secret.length()</span>
+        );
+
+        // Postconditions
+<span class="pc bpc" id="L219" title="2 of 4 branches missed.">        assert result.hashBase64 != null &amp;&amp; !result.hashBase64.isEmpty();</span>
+<span class="pc bpc" id="L220" title="2 of 4 branches missed.">        assert result.saltBase64 != null &amp;&amp; !result.saltBase64.isEmpty();</span>
+<span class="pc bpc" id="L221" title="1 of 2 branches missed.">        assert result.iterations == FAST_SHA256_ROUNDS;</span>
+<span class="fc" id="L222">        return result;</span>
+    }
+
+    public boolean verifyFast(String candidate, String expectedHashBase64, String saltBase64) {
+<span class="pc bpc" id="L226" title="1 of 6 branches missed.">        if (candidate == null || expectedHashBase64 == null || saltBase64 == null) {</span>
+<span class="fc" id="L227">            return false;</span>
+        }
+        try {
+<span class="fc" id="L230">            byte[] salt = Base64.getDecoder().decode(saltBase64);</span>
+<span class="fc" id="L231">            byte[] expected = Base64.getDecoder().decode(expectedHashBase64);</span>
+<span class="fc" id="L232">            byte[] actual = deriveFastSha256(candidate, salt);</span>
+<span class="fc" id="L233">            return constantTimeEquals(actual, expected);</span>
+<span class="fc" id="L234">        } catch (IllegalArgumentException e) {</span>
+<span class="fc" id="L235">            LOGGER.log(Level.WARNING, &quot;Malformed Base64 fast pattern verifier&quot;, e);</span>
+<span class="fc" id="L236">            return false;</span>
+        }
+    }
+
+    private byte[] deriveFastSha256(String secret, byte[] salt) {
+        try {
+<span class="fc" id="L242">            MessageDigest md = MessageDigest.getInstance(&quot;SHA-256&quot;);</span>
+<span class="fc" id="L243">            byte[] secretBytes = secret.getBytes(StandardCharsets.UTF_8);</span>
+<span class="fc" id="L244">            md.update(salt);</span>
+<span class="fc" id="L245">            byte[] state = md.digest(secretBytes);</span>
+<span class="fc bfc" id="L246" title="All 2 branches covered.">            for (int i = 1; i &lt; FAST_SHA256_ROUNDS; i++) {</span>
+<span class="fc" id="L247">                md.reset();</span>
+<span class="fc" id="L248">                md.update(salt);</span>
+<span class="fc" id="L249">                md.update(state);</span>
+<span class="fc" id="L250">                state = md.digest(secretBytes);</span>
+            }
+<span class="fc" id="L252">            Arrays.fill(secretBytes, (byte) 0);</span>
+<span class="fc" id="L253">            return state;</span>
+<span class="nc" id="L254">        } catch (NoSuchAlgorithmException e) {</span>
+<span class="nc" id="L255">            throw new IllegalStateException(&quot;SHA-256 unavailable&quot;, e);</span>
+        }
+    }
+
+    private byte[] deriveKey(char[] chars, byte[] salt, int iterCount) {
+<span class="fc" id="L260">        PBEKeySpec spec = new PBEKeySpec(chars, salt, iterCount, KEY_LENGTH_BITS);</span>
+        try {
+<span class="fc" id="L262">            SecretKeyFactory factory = SecretKeyFactory.getInstance(ALGORITHM);</span>
+<span class="fc" id="L263">            return factory.generateSecret(spec).getEncoded();</span>
+<span class="nc" id="L264">        } catch (NoSuchAlgorithmException | InvalidKeySpecException e) {</span>
+<span class="nc" id="L265">            throw new IllegalStateException(&quot;PBKDF2WithHmacSHA256 unavailable&quot;, e);</span>
+        } finally {
+<span class="fc" id="L267">            spec.clearPassword();</span>
+<span class="fc" id="L268">            Arrays.fill(chars, '\u0000');</span>
+        }
+    }
+
+    /**
+     * Constant-time byte array comparison that always iterates over every byte when lengths match.
+     */
+    public static boolean constantTimeEquals(byte[] a, byte[] b) {
+<span class="fc bfc" id="L276" title="All 6 branches covered.">        if (a == null || b == null || a.length != b.length) {</span>
+<span class="fc" id="L277">            return false;</span>
+        }
+<span class="fc" id="L279">        int diff = 0;</span>
+<span class="fc bfc" id="L280" title="All 2 branches covered.">        for (int i = 0; i &lt; a.length; i++) {</span>
+<span class="fc" id="L281">            diff |= (a[i] ^ b[i]);</span>
+        }
+<span class="fc bfc" id="L283" title="All 2 branches covered.">        return diff == 0;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

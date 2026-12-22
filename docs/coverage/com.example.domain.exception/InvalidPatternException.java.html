@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>InvalidPatternException.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.example.domain.exception</a> &gt; <span class="el_source">InvalidPatternException.java</span></div><h1>InvalidPatternException.java</h1><pre class="source lang-java linenums">package com.example.domain.exception;
+
+import com.example.data.security.PinHasher;
+
+/**
+ * Thrown when a user-provided 3x3 pattern fails validation preconditions
+ * (too short/long, out-of-range node indices, or duplicate nodes).
+ */
+public class InvalidPatternException extends IllegalArgumentException {
+
+    private final PinHasher.PatternValidationError reason;
+
+    /**
+     * Creates an exception describing why pattern validation failed.
+     *
+     * @param reason  the validation error category
+     * @param message human-readable diagnostic message
+     */
+    public InvalidPatternException(PinHasher.PatternValidationError reason, String message) {
+<span class="fc" id="L20">        super(message);</span>
+<span class="fc" id="L21">        this.reason = reason;</span>
+<span class="fc" id="L22">    }</span>
+
+    /** Returns the structured validation error reason. */
+    public PinHasher.PatternValidationError getReason() {
+<span class="fc" id="L26">        return reason;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

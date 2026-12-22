@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AttemptTracker.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.example.data.security</a> &gt; <span class="el_source">AttemptTracker.java</span></div><h1>AttemptTracker.java</h1><pre class="source lang-java linenums">package com.example.data.security;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import com.example.domain.exception.VaultLockedException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+/**
+ * Tracks consecutive failed PIN attempts and escalating brute-force lockouts across app restarts.
+ *
+ * Rules:
+ * - Intruder capture triggers starting at consecutive wrong attempt 2 (INTRUDER_CAPTURE_THRESHOLD)
+ *   and on every subsequent wrong attempt until a correct PIN or a lockout occurs.
+ * - Starting at 5 consecutive wrong attempts, escalating lockouts apply:
+ *   Tier 1: 30 seconds -&gt; Tier 2: 1 minute -&gt; Tier 3+: 5 minutes.
+ */
+public class AttemptTracker {
+
+<span class="fc" id="L20">    private static final Logger LOGGER = Logger.getLogger(AttemptTracker.class.getName());</span>
+
+    public static final int INTRUDER_CAPTURE_THRESHOLD = 2;
+    public static final int LOCKOUT_START_ATTEMPTS = 5;
+
+    public static final long LOCKOUT_TIER_1_MS = 30_000L;
+    public static final long LOCKOUT_TIER_2_MS = 60_000L;
+    public static final long LOCKOUT_TIER_3_MS = 300_000L;
+
+    public static final class AttemptState {
+        public final int failedAttempts;
+        public final int lockoutTier;
+        public final long lockoutUntilEpochMs;
+
+<span class="fc" id="L34">        public AttemptState(int failedAttempts, int lockoutTier, long lockoutUntilEpochMs) {</span>
+<span class="fc" id="L35">            this.failedAttempts = failedAttempts;</span>
+<span class="fc" id="L36">            this.lockoutTier = lockoutTier;</span>
+<span class="fc" id="L37">            this.lockoutUntilEpochMs = lockoutUntilEpochMs;</span>
+<span class="fc" id="L38">        }</span>
+    }
+
+    public static final class FailedAttemptOutcome {
+        public final int attemptNumber;
+        public final boolean shouldCaptureIntruder;
+        public final long lockoutDurationMs;
+        public final long lockoutUntilEpochMs;
+
+        public FailedAttemptOutcome(
+                int attemptNumber,
+                boolean shouldCaptureIntruder,
+                long lockoutDurationMs,
+                long lockoutUntilEpochMs
+<span class="fc" id="L52">        ) {</span>
+<span class="fc" id="L53">            this.attemptNumber = attemptNumber;</span>
+<span class="fc" id="L54">            this.shouldCaptureIntruder = shouldCaptureIntruder;</span>
+<span class="fc" id="L55">            this.lockoutDurationMs = lockoutDurationMs;</span>
+<span class="fc" id="L56">            this.lockoutUntilEpochMs = lockoutUntilEpochMs;</span>
+<span class="fc" id="L57">        }</span>
+    }
+
+    public interface Storage {
+        AttemptState read();
+        void write(AttemptState state);
+    }
+
+    public static class PrefsStorage implements Storage {
+        private static final String PREFS_NAME = &quot;vaultix_attempt_tracker&quot;;
+        private static final String KEY_ATTEMPTS = &quot;failed_attempts&quot;;
+        private static final String KEY_TIER = &quot;lockout_tier&quot;;
+        private static final String KEY_UNTIL = &quot;lockout_until_ms&quot;;
+
+        private final SharedPreferences prefs;
+
+        public PrefsStorage(Context context) {
+            this.prefs = context.getApplicationContext()
+                    .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        }
+
+        @Override
+        public AttemptState read() {
+            return new AttemptState(
+                    prefs.getInt(KEY_ATTEMPTS, 0),
+                    prefs.getInt(KEY_TIER, 0),
+                    prefs.getLong(KEY_UNTIL, 0L)
+            );
+        }
+
+        @Override
+        public void write(AttemptState state) {
+            prefs.edit()
+                    .putInt(KEY_ATTEMPTS, state.failedAttempts)
+                    .putInt(KEY_TIER, state.lockoutTier)
+                    .putLong(KEY_UNTIL, state.lockoutUntilEpochMs)
+                    .commit();
+        }
+    }
+
+    private final Storage storage;
+
+<span class="fc" id="L99">    public AttemptTracker(Storage storage) {</span>
+<span class="fc" id="L100">        this.storage = storage;</span>
+<span class="fc" id="L101">    }</span>
+
+    public AttemptState getCurrentState() {
+<span class="fc" id="L104">        return storage.read();</span>
+    }
+
+    public long getRemainingLockoutMs(long nowEpochMs) {
+<span class="fc" id="L108">        AttemptState state = storage.read();</span>
+<span class="fc" id="L109">        return Math.max(0L, state.lockoutUntilEpochMs - nowEpochMs);</span>
+    }
+
+    /**
+     * Throws {@link VaultLockedException} if the vault is currently under an active cooldown.
+     *
+     * @param nowEpochMs current epoch timestamp in milliseconds
+     * @throws VaultLockedException if remaining lockout duration is positive
+     */
+    public void ensureNotLockedOut(long nowEpochMs) {
+<span class="fc" id="L119">        long remaining = getRemainingLockoutMs(nowEpochMs);</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        if (remaining &gt; 0L) {</span>
+<span class="fc" id="L121">            LOGGER.log(Level.WARNING, &quot;Unlock blocked by active lockout ({0} ms remaining)&quot;, remaining);</span>
+<span class="fc" id="L122">            throw new VaultLockedException(</span>
+                    remaining,
+                    &quot;Vault is locked for another &quot; + remaining + &quot; ms&quot;
+            );
+        }
+<span class="fc" id="L127">    }</span>
+
+    public FailedAttemptOutcome recordFailedAttempt(long nowEpochMs) {
+<span class="fc" id="L130">        return recordFailedAttempt(nowEpochMs, false);</span>
+    }
+
+    /**
+     * Records a failed unlock attempt. When {@code immediateIntruderCapture} is {@code true}
+     * (e.g. an intruder joins/swipes nodes in a wrong pattern), intruder capture triggers
+     * immediately on the very first attempt instead of waiting for threshold 2.
+     *
+     * &lt;p&gt;&lt;b&gt;Precondition:&lt;/b&gt; {@code nowEpochMs &gt;= 0}.&lt;/p&gt;
+     * &lt;p&gt;&lt;b&gt;Postcondition:&lt;/b&gt; Persisted failed attempt count increments by exactly 1.&lt;/p&gt;
+     * &lt;p&gt;&lt;b&gt;Invariant:&lt;/b&gt; {@code failedAttempts &gt;= 0} and {@code lockoutDuration &gt;= 0}.&lt;/p&gt;
+     */
+    public FailedAttemptOutcome recordFailedAttempt(
+            long nowEpochMs,
+            boolean immediateIntruderCapture
+    ) {
+        // Precondition
+<span class="fc bfc" id="L147" title="All 2 branches covered.">        if (nowEpochMs &lt; 0L) {</span>
+<span class="fc" id="L148">            throw new IllegalArgumentException(&quot;Timestamp must be non-negative: &quot; + nowEpochMs);</span>
+        }
+
+<span class="fc" id="L151">        AttemptState current = storage.read();</span>
+<span class="fc" id="L152">        int nextAttempts = current.failedAttempts + 1;</span>
+
+<span class="fc" id="L154">        int nextTier = current.lockoutTier;</span>
+<span class="fc" id="L155">        long lockoutDuration = 0L;</span>
+<span class="fc" id="L156">        long lockoutUntil = 0L;</span>
+
+<span class="fc bfc" id="L158" title="All 2 branches covered.">        if (nextAttempts &gt;= LOCKOUT_START_ATTEMPTS) {</span>
+<span class="fc" id="L159">            nextTier = current.lockoutTier + 1;</span>
+<span class="fc" id="L160">            lockoutDuration = lockoutDurationForTier(nextTier);</span>
+<span class="fc" id="L161">            lockoutUntil = nowEpochMs + lockoutDuration;</span>
+<span class="fc" id="L162">            LOGGER.log(</span>
+                    Level.WARNING,
+                    &quot;Brute-force lockout tier {0} activated for {1} ms (attempt #{2})&quot;,
+<span class="fc" id="L165">                    new Object[] { nextTier, lockoutDuration, nextAttempts }</span>
+            );
+        }
+
+<span class="fc" id="L169">        AttemptState updated = new AttemptState(nextAttempts, nextTier, lockoutUntil);</span>
+<span class="fc" id="L170">        storage.write(updated);</span>
+
+        // Postconditions and invariants
+<span class="pc bpc" id="L173" title="1 of 2 branches missed.">        assert updated.failedAttempts == current.failedAttempts + 1;</span>
+<span class="pc bpc" id="L174" title="1 of 2 branches missed.">        assert updated.failedAttempts &gt; 0;</span>
+<span class="pc bpc" id="L175" title="1 of 2 branches missed.">        assert lockoutDuration &gt;= 0L;</span>
+<span class="pc bpc" id="L176" title="1 of 2 branches missed.">        assert updated.lockoutTier &gt;= current.lockoutTier;</span>
+
+<span class="fc bfc" id="L178" title="All 4 branches covered.">        boolean meetsThreshold = immediateIntruderCapture</span>
+                || nextAttempts &gt;= INTRUDER_CAPTURE_THRESHOLD;
+<span class="fc bfc" id="L180" title="All 4 branches covered.">        boolean shouldCapture = meetsThreshold &amp;&amp; lockoutDuration == 0L;</span>
+<span class="fc" id="L181">        return new FailedAttemptOutcome(nextAttempts, shouldCapture, lockoutDuration, lockoutUntil);</span>
+    }
+
+    public void resetOnUnlock() {
+<span class="fc" id="L185">        storage.write(new AttemptState(0, 0, 0L));</span>
+<span class="fc" id="L186">        LOGGER.log(Level.INFO, &quot;Reset failed unlock attempts after successful authentication&quot;);</span>
+<span class="fc" id="L187">    }</span>
+
+    public static long lockoutDurationForTier(int tier) {
+<span class="fc bfc" id="L190" title="All 2 branches covered.">        if (tier &lt;= 0) return 0L;</span>
+<span class="fc bfc" id="L191" title="All 2 branches covered.">        if (tier == 1) return LOCKOUT_TIER_1_MS;</span>
+<span class="fc bfc" id="L192" title="All 2 branches covered.">        if (tier == 2) return LOCKOUT_TIER_2_MS;</span>
+<span class="fc" id="L193">        return LOCKOUT_TIER_3_MS;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>VaultAnalytics.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.example.domain</a> &gt; <span class="el_source">VaultAnalytics.java</span></div><h1>VaultAnalytics.java</h1><pre class="source lang-java linenums">package com.example.domain;
+
+import com.example.domain.model.MediaFilter;
+import com.example.domain.model.MediaType;
+import com.example.domain.model.VaultMediaItem;
+import com.example.domain.model.VaultStorageStats;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.stream.Collectors;
+
+/**
+ * Pure-Java media filtering, searching, and storage reporting utilities built
+ * with the Java Streams API.
+ */
+<span class="fc" id="L18">public final class VaultAnalytics {</span>
+
+    private VaultAnalytics() {}
+
+    /**
+     * Computes aggregate item counts and byte totals from a list of vaulted items
+     * using Java Streams.
+     *
+     * &lt;p&gt;&lt;b&gt;Precondition:&lt;/b&gt; {@code items} may be null or empty (treated as empty).&lt;/p&gt;
+     * &lt;p&gt;&lt;b&gt;Postcondition:&lt;/b&gt; {@code totalCount == photoCount + videoCount} and
+     * {@code totalBytes &gt;= 0}.&lt;/p&gt;
+     *
+     * @param items list of vaulted media items
+     * @return computed {@link VaultStorageStats} summary
+     */
+    public static VaultStorageStats computeStorageStats(List&lt;VaultMediaItem&gt; items) {
+<span class="fc bfc" id="L34" title="All 4 branches covered.">        if (items == null || items.isEmpty()) {</span>
+<span class="fc" id="L35">            return VaultStorageStats.empty();</span>
+        }
+<span class="fc" id="L37">        List&lt;VaultMediaItem&gt; nonNull = items.stream()</span>
+<span class="fc" id="L38">                .filter(Objects::nonNull)</span>
+<span class="fc" id="L39">                .collect(Collectors.toList());</span>
+
+<span class="fc" id="L41">        int videoCount = (int) nonNull.stream()</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">                .filter(item -&gt; item.mediaType == MediaType.VIDEO)</span>
+<span class="fc" id="L43">                .count();</span>
+<span class="fc" id="L44">        int photoCount = nonNull.size() - videoCount;</span>
+<span class="fc" id="L45">        long totalBytes = nonNull.stream()</span>
+<span class="fc" id="L46">                .mapToLong(item -&gt; Math.max(0L, item.sizeBytes))</span>
+<span class="fc" id="L47">                .sum();</span>
+
+<span class="fc" id="L49">        VaultStorageStats stats = new VaultStorageStats(</span>
+<span class="fc" id="L50">                nonNull.size(),</span>
+                photoCount,
+                videoCount,
+                totalBytes
+        );
+
+        // Postconditions &amp; class invariants
+<span class="pc bpc" id="L57" title="1 of 2 branches missed.">        assert stats.totalCount == stats.photoCount + stats.videoCount;</span>
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">        assert stats.totalBytes &gt;= 0L;</span>
+<span class="fc" id="L59">        return stats;</span>
+    }
+
+    /**
+     * Filters vaulted media items by {@link MediaFilter} and optional case-insensitive
+     * filename query, returning newest items first via Java Streams.
+     *
+     * @param items  source list of vaulted media items
+     * @param filter media type filter ({@code ALL}, {@code PHOTOS}, or {@code VIDEOS})
+     * @param query  optional substring to match against {@code originalName}
+     * @return filtered and sorted list of matching media items
+     */
+    public static List&lt;VaultMediaItem&gt; filterAndSearch(
+            List&lt;VaultMediaItem&gt; items,
+            MediaFilter filter,
+            String query
+    ) {
+<span class="pc bpc" id="L76" title="1 of 4 branches missed.">        if (items == null || items.isEmpty()) {</span>
+<span class="fc" id="L77">            return Collections.emptyList();</span>
+        }
+<span class="fc bfc" id="L79" title="All 2 branches covered.">        MediaFilter effectiveFilter = filter != null ? filter : MediaFilter.ALL;</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        String normalizedQuery = query != null ? query.trim().toLowerCase(Locale.US) : &quot;&quot;;</span>
+
+<span class="fc" id="L82">        return items.stream()</span>
+<span class="fc" id="L83">                .filter(Objects::nonNull)</span>
+<span class="fc" id="L84">                .filter(item -&gt; matchesFilter(item, effectiveFilter))</span>
+<span class="pc bpc" id="L85" title="1 of 4 branches missed.">                .filter(item -&gt; normalizedQuery.isEmpty()</span>
+                        || (item.originalName != null
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">                        &amp;&amp; item.originalName.toLowerCase(Locale.US).contains(normalizedQuery)))</span>
+<span class="fc" id="L88">                .sorted(Comparator.comparingLong((VaultMediaItem item) -&gt; item.addedAtEpochMs).reversed())</span>
+<span class="fc" id="L89">                .collect(Collectors.toList());</span>
+    }
+
+    private static boolean matchesFilter(VaultMediaItem item, MediaFilter filter) {
+<span class="fc bfc" id="L93" title="All 2 branches covered.">        if (filter == MediaFilter.PHOTOS) {</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">            return item.mediaType == MediaType.PHOTO;</span>
+        }
+<span class="fc bfc" id="L96" title="All 2 branches covered.">        if (filter == MediaFilter.VIDEOS) {</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">            return item.mediaType == MediaType.VIDEO;</span>
+        }
+<span class="fc" id="L99">        return true;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

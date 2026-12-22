@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Formatters.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.example.util</a> &gt; <span class="el_source">Formatters.java</span></div><h1>Formatters.java</h1><pre class="source lang-java linenums">package com.example.util;
+
+import java.text.DateFormat;
+import java.util.Date;
+import java.util.Locale;
+
+/**
+ * Stateless formatting utilities for media durations, byte sizes, dates, and lockout countdowns.
+ */
+<span class="fc" id="L10">public final class Formatters {</span>
+
+    private static final long MS_PER_SECOND = 1_000L;
+    private static final long SECONDS_PER_MINUTE = 60L;
+    private static final long SECONDS_PER_HOUR = 3_600L;
+    private static final long BYTES_PER_UNIT = 1_024L;
+    private static final double BYTES_PER_UNIT_DOUBLE = 1_024.0;
+
+    private Formatters() {}
+
+    /**
+     * Formats a media duration in milliseconds as {@code m:ss} or {@code h:mm:ss}.
+     *
+     * @param durationMs duration in milliseconds (negative values clamp to {@code 0:00})
+     * @return formatted duration string
+     */
+    public static String formatDuration(long durationMs) {
+<span class="fc" id="L27">        long totalSeconds = Math.max(0L, durationMs / MS_PER_SECOND);</span>
+<span class="fc" id="L28">        long hours = totalSeconds / SECONDS_PER_HOUR;</span>
+<span class="fc" id="L29">        long minutes = (totalSeconds % SECONDS_PER_HOUR) / SECONDS_PER_MINUTE;</span>
+<span class="fc" id="L30">        long seconds = totalSeconds % SECONDS_PER_MINUTE;</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        if (hours &gt; 0L) {</span>
+<span class="fc" id="L32">            return String.format(Locale.US, &quot;%d:%02d:%02d&quot;, hours, minutes, seconds);</span>
+        }
+<span class="fc" id="L34">        return String.format(Locale.US, &quot;%d:%02d&quot;, minutes, seconds);</span>
+    }
+
+    /**
+     * Formats a non-negative byte size into human-readable B, KB, MB, or GB units.
+     *
+     * &lt;p&gt;&lt;b&gt;Precondition:&lt;/b&gt; {@code bytes &gt;= 0}.&lt;/p&gt;
+     * &lt;p&gt;&lt;b&gt;Postcondition:&lt;/b&gt; Returned label is non-null and non-empty.&lt;/p&gt;
+     *
+     * @param bytes non-negative byte count
+     * @return formatted size label
+     * @throws IllegalArgumentException if {@code bytes &lt; 0}
+     */
+    public static String formatFileSize(long bytes) {
+        // Precondition
+<span class="fc bfc" id="L49" title="All 2 branches covered.">        if (bytes &lt; 0L) {</span>
+<span class="fc" id="L50">            throw new IllegalArgumentException(&quot;Byte size must be non-negative: &quot; + bytes);</span>
+        }
+
+        String formatted;
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        if (bytes &lt; BYTES_PER_UNIT) {</span>
+<span class="fc" id="L55">            formatted = bytes + &quot; B&quot;;</span>
+        } else {
+<span class="fc" id="L57">            double kb = bytes / BYTES_PER_UNIT_DOUBLE;</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">            if (kb &lt; BYTES_PER_UNIT_DOUBLE) {</span>
+<span class="fc" id="L59">                formatted = String.format(Locale.US, &quot;%.1f KB&quot;, kb);</span>
+            } else {
+<span class="fc" id="L61">                double mb = kb / BYTES_PER_UNIT_DOUBLE;</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">                if (mb &lt; BYTES_PER_UNIT_DOUBLE) {</span>
+<span class="fc" id="L63">                    formatted = String.format(Locale.US, &quot;%.1f MB&quot;, mb);</span>
+                } else {
+<span class="fc" id="L65">                    double gb = mb / BYTES_PER_UNIT_DOUBLE;</span>
+<span class="fc" id="L66">                    formatted = String.format(Locale.US, &quot;%.2f GB&quot;, gb);</span>
+                }
+            }
+        }
+
+        // Postcondition
+<span class="pc bpc" id="L72" title="2 of 4 branches missed.">        assert formatted != null &amp;&amp; !formatted.isEmpty();</span>
+<span class="fc" id="L73">        return formatted;</span>
+    }
+
+    /** Formats an epoch timestamp into the device's medium date and short time format. */
+    public static String formatDateTime(long epochMs) {
+<span class="fc" id="L78">        DateFormat formatter = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT);</span>
+<span class="fc" id="L79">        return formatter.format(new Date(epochMs));</span>
+    }
+
+    /** Formats a remaining lockout countdown in milliseconds rounded up to whole seconds. */
+    public static String formatCountdown(long remainingMs) {
+<span class="fc" id="L84">        long totalSeconds = Math.max(0L, (remainingMs + MS_PER_SECOND - 1L) / MS_PER_SECOND);</span>
+<span class="fc" id="L85">        long minutes = totalSeconds / SECONDS_PER_MINUTE;</span>
+<span class="fc" id="L86">        long seconds = totalSeconds % SECONDS_PER_MINUTE;</span>
+<span class="fc" id="L87">        return String.format(Locale.US, &quot;%d:%02d&quot;, minutes, seconds);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
