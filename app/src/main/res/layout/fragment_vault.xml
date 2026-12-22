@@ -1,0 +1,356 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/vaultRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipChildren="false"
+    android:clipToPadding="false">
+
+    <!-- Main Vault Content Layer (receives subtle optical RenderEffect blur on API 31+ when sheets open) -->
+    <LinearLayout
+        android:id="@+id/vaultContentLayer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:orientation="vertical">
+
+        <!-- Standard Frosted Glass Top Bar -->
+        <LinearLayout
+            android:id="@+id/normalTopBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_glass_bar"
+            android:gravity="center_vertical"
+            android:minHeight="62dp"
+            android:orientation="horizontal"
+            android:paddingHorizontal="20dp"
+            android:paddingVertical="8dp">
+
+            <TextView
+                android:id="@+id/tvVaultTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:letterSpacing="-0.02"
+                android:text="@string/vault_title"
+                android:textColor="@color/vaultix_text_primary"
+                android:textSize="23sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
+        <!-- Multi-select Contextual Glass Top Bar -->
+        <LinearLayout
+            android:id="@+id/selectionTopBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_glass_bar"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:gravity="center_vertical"
+            android:minHeight="62dp"
+            android:orientation="horizontal"
+            android:paddingStart="8dp"
+            android:paddingEnd="14dp"
+            android:paddingVertical="8dp"
+            android:visibility="gone">
+
+            <ImageButton
+                android:id="@+id/btnClearSelection"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/action_close_cd"
+                android:src="@drawable/ic_close"
+                app:tint="@color/vaultix_text_primary" />
+
+            <TextView
+                android:id="@+id/selectedCountText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:textColor="@color/vaultix_text_primary"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <ImageButton
+                android:id="@+id/btnSelectAll"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_glass_icon_bubble"
+                android:contentDescription="@string/vault_select_all"
+                android:padding="10dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_select_all"
+                android:stateListAnimator="@null"
+                app:tint="@color/vaultix_text_primary" />
+
+            <ImageButton
+                android:id="@+id/btnRestoreSelected"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_glass_icon_bubble"
+                android:contentDescription="@string/vault_restore"
+                android:padding="10dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_restore"
+                android:stateListAnimator="@null"
+                app:tint="@color/vaultix_text_primary" />
+
+            <ImageButton
+                android:id="@+id/btnDeleteSelected"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_glass_icon_bubble"
+                android:contentDescription="@string/vault_delete"
+                android:padding="10dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_delete"
+                android:stateListAnimator="@null"
+                app:tint="@color/vaultix_danger" />
+        </LinearLayout>
+
+        <!-- Dismissible Unseen Intruder Captures Banner -->
+        <LinearLayout
+            android:id="@+id/unseenCapturesBanner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_glass_warning"
+            android:gravity="center_vertical"
+            android:minHeight="52dp"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="4dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/ivUnseenCamera"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_camera"
+                android:tint="@color/vaultix_warning" />
+
+            <TextView
+                android:id="@+id/unseenCapturesText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:textColor="@color/vaultix_warning"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <ImageButton
+                android:id="@+id/btnDismissUnseenBanner"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/action_dismiss_cd"
+                android:src="@drawable/ic_close"
+                app:tint="@color/vaultix_warning" />
+        </LinearLayout>
+
+        <!-- Retry Delete Originals Banner -->
+        <LinearLayout
+            android:id="@+id/retryDeleteBanner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_glass_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="10dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tvRetryBody"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/vault_delete_original_failed"
+                android:textColor="@color/vaultix_text_primary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/btnRetryDelete"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/bg_glass_button_primary"
+                android:gravity="center"
+                android:paddingHorizontal="14dp"
+                android:text="@string/vault_retry"
+                android:textColor="@color/vaultix_text_on_accent"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Flexible Glass Filter Chips Row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="12dp">
+
+            <TextView
+                android:id="@+id/chipAll"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_glass_chip_selected"
+                android:gravity="center"
+                android:minWidth="68dp"
+                android:paddingHorizontal="18dp"
+                android:text="@string/vault_filter_all"
+                android:textColor="@color/vaultix_text_on_accent"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/chipPhotos"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/bg_glass_chip_unselected"
+                android:gravity="center"
+                android:minWidth="82dp"
+                android:paddingHorizontal="18dp"
+                android:text="@string/vault_filter_photos"
+                android:textColor="@color/vaultix_text_primary"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/chipVideos"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/bg_glass_chip_unselected"
+                android:gravity="center"
+                android:minWidth="82dp"
+                android:paddingHorizontal="18dp"
+                android:text="@string/vault_filter_videos"
+                android:textColor="@color/vaultix_text_primary"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Media Grid & Glass Empty State -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/vaultRecyclerView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingHorizontal="4dp"
+                android:paddingBottom="108dp" />
+
+            <LinearLayout
+                android:id="@+id/emptyStateView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginBottom="40dp"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:padding="28dp"
+                android:visibility="gone">
+
+                <ImageView
+                    android:id="@+id/ivEmptyIcon"
+                    android:layout_width="92dp"
+                    android:layout_height="92dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/bg_glass_folder_dark" />
+
+                <TextView
+                    android:id="@+id/tvEmptyTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:text="@string/vault_empty_title"
+                    android:textColor="@color/vaultix_text_primary"
+                    android:textSize="17sp"
+                    android:letterSpacing="0.01" />
+
+                <TextView
+                    android:id="@+id/tvEmptySubtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:lineSpacingExtra="4dp"
+                    android:text="@string/vault_empty_subtitle"
+                    android:textColor="@color/vaultix_text_secondary"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- Glass Import Progress Sheet Overlay -->
+    <FrameLayout
+        android:id="@+id/importProgressOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/vaultix_scrim"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/importProgressSheet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:layout_margin="16dp"
+            android:background="@drawable/bg_glass_dialog"
+            android:elevation="20dp"
+            android:orientation="vertical"
+            android:padding="24dp">
+
+            <TextView
+                android:id="@+id/tvImportTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/vault_importing_title"
+                android:textColor="@color/vaultix_text_primary"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/importProgressLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textColor="@color/vaultix_text_secondary"
+                android:textSize="14sp" />
+
+            <ProgressBar
+                android:id="@+id/importProgressBar"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="10dp"
+                android:layout_marginTop="16dp"
+                android:max="100"
+                android:progressTint="@color/vaultix_accent_violet" />
+        </LinearLayout>
+    </FrameLayout>
+</FrameLayout>

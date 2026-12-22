@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Monochrome lock shackle -->
+    <path
+        android:pathData="M42,49 L42,40 C42,33.37 47.37,28 54,28 C60.63,28 66,33.37 66,40 L66,49"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="6.2" />
+
+    <!-- Monochrome lock body with evenOdd keyhole cutout -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M39,47 L69,47 C73.42,47 77,50.58 77,55 L77,71 C77,75.42 73.42,79 69,79 L39,79 C34.58,79 31,75.42 31,71 L31,55 C31,50.58 34.58,47 39,47 Z M54,56.5 C51.24,56.5 49,58.74 49,61.5 C49,63.36 50.02,64.98 51.53,65.84 L50.4,71.2 C50.25,71.92 50.8,72.6 51.54,72.6 L56.46,72.6 C57.2,72.6 57.75,71.92 57.6,71.2 L56.47,65.84 C57.98,64.98 59,63.36 59,61.5 C59,58.74 56.76,56.5 54,56.5 Z" />
+</vector>

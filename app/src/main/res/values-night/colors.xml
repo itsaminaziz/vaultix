@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Vaultix Pure Black Glass palette (dark).
+    Pure solid #000000 OLED black backdrop with zero background gradients or ambient glows, paired
+    with uniform neutral smoked-glass surfaces and crisp neutral glassy borders.
+-->
+<resources>
+    <!-- Pure Solid Black Backdrop (zero gradients, zero radial blobs) -->
+    <color name="vaultix_splash_bg">#FF000000</color>
+    <color name="vaultix_bg_top">#FF000000</color>
+    <color name="vaultix_bg_mid">#FF000000</color>
+    <color name="vaultix_bg_bottom">#FF000000</color>
+    <color name="vaultix_blob_violet">#00000000</color>
+    <color name="vaultix_blob_teal">#00000000</color>
+    <color name="vaultix_blob_indigo">#00000000</color>
+
+    <!-- Solid Accent (no gradient in dark theme) -->
+    <color name="vaultix_accent_violet">#FF9C4A</color>
+    <color name="vaultix_accent_cyan">#FF9C4A</color>
+    <color name="vaultix_accent_violet_soft">#29FF9C4A</color>
+    <color name="vaultix_accent_top">#F28C38</color>
+    <color name="vaultix_accent_bottom">#F28C38</color>
+    <color name="vaultix_accent_rim_top">#52FFFFFF</color>
+    <color name="vaultix_accent_rim_bottom">#52FFFFFF</color>
+    <color name="vaultix_preview_accent">#E07A4E</color>
+
+    <!-- Uniform Neutral Smoked-Glass Surfaces (top == bottom for zero surface gradients) -->
+    <color name="vaultix_glass_card_top">#14FFFFFF</color>
+    <color name="vaultix_glass_card_bottom">#14FFFFFF</color>
+    <color name="vaultix_glass_surface_top">#F2121212</color>
+    <color name="vaultix_glass_surface_bottom">#F2121212</color>
+    <color name="vaultix_glass_bar_top">#8008080A</color>
+    <color name="vaultix_glass_bar_bottom">#8008080A</color>
+    <color name="vaultix_glass_field_top">#12FFFFFF</color>
+    <color name="vaultix_glass_field_bottom">#12FFFFFF</color>
+    <color name="vaultix_glass_dock_top">#82141416</color>
+    <color name="vaultix_glass_dock_bottom">#82141416</color>
+    <color name="vaultix_glass_bubble_top">#24FFFFFF</color>
+    <color name="vaultix_glass_bubble_bottom">#24FFFFFF</color>
+    <color name="vaultix_icon_bubble_top">#1FFFFFFF</color>
+    <color name="vaultix_icon_bubble_bottom">#1FFFFFFF</color>
+    <color name="vaultix_icon_bubble_rim">#38FFFFFF</color>
+    <color name="vaultix_icon_bubble_edge">#80000000</color>
+
+    <!-- Neutral Glassy Borders -->
+    <color name="vaultix_glass_rim_top">#2EFFFFFF</color>
+    <color name="vaultix_glass_rim_mid">#2EFFFFFF</color>
+    <color name="vaultix_glass_rim_bottom">#2EFFFFFF</color>
+    <color name="vaultix_glass_edge">#80000000</color>
+    <color name="vaultix_glass_sheen">#00000000</color>
+    <color name="vaultix_glass_shadow">#B3000000</color>
+    <color name="vaultix_glass_border_subtle">#17FFFFFF</color>
+    <color name="vaultix_glass_ripple">#24FFFFFF</color>
+
+    <!-- Uniform Semantic Tints -->
+    <color name="vaultix_danger_tint_top">#24FF6B6B</color>
+    <color name="vaultix_danger_tint_bottom">#24FF6B6B</color>
+    <color name="vaultix_warning_tint_top">#22FFB547</color>
+    <color name="vaultix_warning_tint_bottom">#22FFB547</color>
+
+    <!-- Crisp Neutral Text on Pure Black -->
+    <color name="vaultix_text_primary">#F5F5F7</color>
+    <color name="vaultix_text_secondary">#A1A1AA</color>
+    <color name="vaultix_text_muted">#71717A</color>
+    <color name="vaultix_text_on_accent">#140B04</color>
+
+    <!-- Semantic -->
+    <color name="vaultix_danger">#FF7A7A</color>
+    <color name="vaultix_warning">#FFC266</color>
+    <color name="vaultix_success">#22C55E</color>
+    <color name="vaultix_success_soft">#2E22C55E</color>
+    <color name="vaultix_unlock_ripple_glow">#4022C55E</color>
+    <color name="vaultix_unlock_ripple_rim">#1086EFAC</color>
+    <color name="vaultix_scrim">#B3000000</color>
+    <color name="vaultix_dark_pill">#CC000000</color>
+    <color name="vaultix_selection_scrim">#4DFF9C4A</color>
+    <color name="vaultix_switch_track_off">#29FFFFFF</color>
+</resources>

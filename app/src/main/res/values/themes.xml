@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Vaultix" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/vaultix_accent_violet</item>
+        <item name="colorOnPrimary">@color/vaultix_text_on_accent</item>
+        <item name="colorSecondary">@color/vaultix_accent_cyan</item>
+        <item name="colorOnSecondary">@color/vaultix_text_on_accent</item>
+        <item name="android:colorBackground">@color/vaultix_bg_top</item>
+        <item name="colorSurface">@color/vaultix_bg_mid</item>
+        <item name="colorOnSurface">@color/vaultix_text_primary</item>
+        <item name="colorError">@color/vaultix_danger</item>
+        <item name="android:windowBackground">@color/vaultix_bg_top</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <style name="Theme.Vaultix.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/vaultix_splash_bg</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.Vaultix</item>
+    </style>
+
+    <style name="Theme.Vaultix.GlassDialog" parent="ThemeOverlay.Material3.Dialog">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimAmount">0.55</item>
+    </style>
+
+    <style name="Theme.Vaultix.TranslucentShare" parent="Theme.Vaultix">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.56</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Dialog</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

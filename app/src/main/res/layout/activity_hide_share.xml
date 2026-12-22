@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/shareRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:padding="24dp">
+
+    <LinearLayout
+        android:id="@+id/shareGlassCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:background="@drawable/bg_glass_dialog"
+        android:clickable="true"
+        android:elevation="22dp"
+        android:focusable="true"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <FrameLayout
+            android:id="@+id/flShareEmblem"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:background="@drawable/bg_lock_emblem">
+
+            <ImageView
+                android:id="@+id/ivShareEmblem"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_lock"
+                app:tint="@color/vaultix_accent_violet" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/tvShareTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:text="@string/share_hiding_title"
+            android:textColor="@color/vaultix_text_primary"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvShareSubtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:lineSpacingExtra="3dp"
+            android:textColor="@color/vaultix_text_secondary"
+            android:textSize="13.5sp" />
+
+        <ProgressBar
+            android:id="@+id/shareProgressBar"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="6dp"
+            android:layout_marginTop="18dp"
+            android:indeterminate="false"
+            android:max="100"
+            android:progress="0"
+            android:progressBackgroundTint="@color/vaultix_glass_border_subtle"
+            android:progressTint="@color/vaultix_accent_violet" />
+
+        <LinearLayout
+            android:id="@+id/shareActionRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/btnShareSecondary"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_glass_button_secondary"
+                android:gravity="center"
+                android:paddingHorizontal="12dp"
+                android:text="@string/share_keep_original"
+                android:textColor="@color/vaultix_text_primary"
+                android:textSize="13.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnSharePrimary"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_glass_button_primary"
+                android:gravity="center"
+                android:paddingHorizontal="12dp"
+                android:text="@string/share_delete_original"
+                android:textColor="@color/vaultix_text_on_accent"
+                android:textSize="13.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+
+</FrameLayout>

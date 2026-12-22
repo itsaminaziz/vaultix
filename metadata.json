@@ -1,0 +1,6 @@
+{
+  "name": "Vaultix",
+  "description": "Private offline photo and video locker with glassmorphism UI, PBKDF2 PIN lock, and silent intruder capture.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

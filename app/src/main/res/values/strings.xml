@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Vaultix</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_welcome_subtitle">Your private photos and videos, locked safely on this device only.</string>
+    <string name="onboarding_get_started">Get Started</string>
+    <string name="onboarding_camera_title">Security Photo Protection</string>
+    <string name="onboarding_camera_body">Silently captures an intruder photo immediately if someone swipes a wrong pattern.</string>
+    <string name="onboarding_camera_rationale">Camera access is optional and only used locally on unauthorized unlock attempts. No photos ever leave your device.</string>
+    <string name="onboarding_camera_denied_permanent">Camera permission is turned off in system settings. You can enable it now or continue without security captures.</string>
+    <string name="onboarding_grant_camera">Allow Camera</string>
+    <string name="onboarding_open_settings">Open Settings</string>
+    <string name="onboarding_continue_without_camera">Continue without camera</string>
+    <string name="onboarding_create_pin_title">Create Tap Pattern</string>
+    <string name="onboarding_confirm_pin_title">Confirm Tap Pattern</string>
+    <string name="onboarding_pattern_create_hint">Tap 4 to 9 dots one by one (do not drag).\n• Tap dots: Opens your real vault\n• Connect your pattern: Opens an empty decoy vault\n• Connect wrong pattern: Instant intruder photo</string>
+    <string name="onboarding_pattern_confirm_hint">Tap the exact same dots in the same order to confirm.</string>
+    <string name="onboarding_pin_hint">4 to 9 dots</string>
+    <string name="onboarding_pin_warning">Warning: Your pattern cannot be recovered if forgotten. Vaultix works completely offline with no cloud backup.</string>
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_finish">Create Vault</string>
+    <string name="pin_error_length">Tap at least 4 dots (up to 9) to create your pattern.</string>
+    <string name="pin_error_digits_only">Invalid pattern selection.</string>
+    <string name="pin_error_mismatch">Patterns do not match. Please tap again.</string>
+    <string name="pattern_error_tap_do_not_drag">Tap each dot one by one — do not drag to connect them.</string>
+    <string name="pattern_dots_selected">%1$d dots selected</string>
+    <string name="pattern_clear">Clear</string>
+
+    <!-- Lock Screen -->
+    <string name="lock_pin_placeholder">Pattern</string>
+    <string name="lock_welcome_title">Welcome back</string>
+    <string name="lock_welcome_subtitle">Enter your pattern to open your vault</string>
+    <string name="lock_incorrect_pin">Incorrect pattern</string>
+    <string name="lock_icon_cd">Vault locked</string>
+    <string name="lock_locked_out">Try again in %1$s</string>
+
+    <!-- Vault -->
+    <string name="vault_title">Vaultix</string>
+    <string name="vault_filter_all">All</string>
+    <string name="vault_filter_photos">Photos</string>
+    <string name="vault_filter_videos">Videos</string>
+    <string name="vault_add">Add</string>
+    <string name="vault_empty_title_all">Your Vault is empty</string>
+    <string name="vault_empty_title_photos">No photos</string>
+    <string name="vault_empty_title_videos">No videos</string>
+    <string name="vault_empty_title">Your vault is empty</string>
+    <string name="vault_empty_subtitle">Tap Add to move photos and videos off your device gallery into private storage.</string>
+    <string name="vault_unseen_captures_single">1 new unlock capture</string>
+    <string name="vault_unseen_captures_plural">%1$d new unlock captures</string>
+    <string name="vault_selected_count">%1$d selected</string>
+    <string name="vault_select_all">Select all</string>
+    <string name="vault_restore">Restore</string>
+    <string name="vault_delete">Delete</string>
+    <string name="vault_delete_confirm_title">Delete permanently?</string>
+    <string name="vault_delete_confirm_message">Selected items will be permanently removed from your vault and cannot be recovered.</string>
+    <string name="vault_restore_success">Restored to gallery</string>
+    <string name="vault_delete_original_failed">Added to vault, but the original is still in your gallery</string>
+    <string name="vault_retry">Retry</string>
+    <string name="vault_importing_title">Moving to Vault</string>
+    <string name="vault_importing_progress">%1$d of %2$d (%3$d%%)</string>
+
+    <!-- Media Picker -->
+    <string name="picker_title">Add to Vault</string>
+    <string name="picker_move_action">Move (%1$d)</string>
+    <string name="picker_permission_title">Media access needed</string>
+    <string name="picker_permission_body">Vaultix needs access to your device photos and videos so you can choose items to move into private storage and remove them from your gallery.</string>
+    <string name="picker_grant_permission">Grant Access</string>
+    <string name="picker_limited_access">Limited access active</string>
+    <string name="picker_manage_access">Manage access</string>
+    <string name="picker_empty">No photos or videos found on this device.</string>
+
+    <!-- Viewer -->
+    <string name="viewer_delete_title">Delete permanently?</string>
+    <string name="viewer_delete_body">This item will be permanently erased from Vaultix.</string>
+    <string name="viewer_restore_title">Restore to gallery?</string>
+    <string name="viewer_restore_body">This item will be copied back to your device gallery and removed from the vault.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_camera_warning_title">Security capture disabled</string>
+    <string name="settings_camera_warning_body">Camera permission is not granted. Failed unlock photos cannot be captured.</string>
+    <string name="settings_fix">Fix</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_section_security">Security</string>
+    <string name="settings_change_pin">Change Pattern</string>
+    <string name="settings_auto_lock">Auto-lock timeout</string>
+    <string name="settings_autolock_immediate">Immediately</string>
+    <string name="settings_autolock_30s">30 seconds</string>
+    <string name="settings_autolock_1m">1 minute</string>
+    <string name="settings_autolock_5m">5 minutes</string>
+    <string name="settings_flag_secure_title">Block screenshots &amp; recents preview</string>
+    <string name="settings_flag_secure_subtitle">Hides vault content in recent apps and disables screenshots</string>
+    <string name="settings_intruder_toggle_title">Capture on failed unlock</string>
+    <string name="settings_intruder_toggle_subtitle">Instantly takes a front-camera photo when an intruder swipes a wrong pattern</string>
+    <string name="settings_unlock_captures">Unlock Captures</string>
+    <string name="settings_unlock_captures_subtitle">Permanent system folder for failed unlock events</string>
+    <string name="settings_section_storage">Storage</string>
+    <string name="settings_storage_items">%1$d items (%2$d photos, %3$d videos)</string>
+    <string name="settings_section_danger">Danger Zone</string>
+    <string name="settings_erase_vault">Erase vault</string>
+    <string name="settings_erase_vault_subtitle">Permanently delete all locked files and unlock captures</string>
+    <string name="settings_erase_confirm_title">Erase entire vault?</string>
+    <string name="settings_erase_confirm_body">Tap your current pattern to permanently delete all locked photos, videos, and unlock captures. This cannot be undone.</string>
+    <string name="settings_section_about">About</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_privacy_statement">Everything stays on this device.</string>
+
+    <!-- Change Pattern -->
+    <string name="change_pin_title">Change Pattern</string>
+    <string name="change_pin_current">Tap your current pattern</string>
+    <string name="change_pin_new">Tap new pattern (4–9 dots)</string>
+    <string name="change_pin_confirm">Confirm new pattern</string>
+    <string name="change_pin_success">Pattern updated</string>
+    <string name="change_pin_wrong_current">Current pattern is incorrect.</string>
+
+    <!-- Unlock Captures -->
+    <string name="captures_title">Unlock Captures</string>
+    <string name="captures_clear_all">Clear all</string>
+    <string name="captures_clear_all_title">Clear all captures?</string>
+    <string name="captures_clear_all_body">All saved unlock capture photos and logs will be deleted. The Unlock Captures folder itself always remains.</string>
+    <string name="captures_empty_title">No unlock captures yet</string>
+    <string name="captures_empty_subtitle">Unauthorized pattern attempts will be recorded here automatically.</string>
+    <string name="captures_attempt_label">Attempt #%1$d</string>
+    <string name="captures_no_photo">Camera unavailable</string>
+
+    <!-- Common & Appearance -->
+    <string name="action_cancel">Cancel</string>
+    <string name="action_confirm">Confirm</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_done">Done</string>
+    <string name="action_save">Save</string>
+    <string name="action_back_cd">Navigate back</string>
+    <string name="action_close_cd">Close</string>
+    <string name="action_settings_cd">Settings</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_theme">Theme</string>
+    <string name="action_theme_cd">Theme options</string>
+    <string name="appearance_color_mode">Color mode</string>
+    <string name="appearance_haptic_feedback">Haptic feedback</string>
+    <string name="appearance_sound_effects">Sound effects</string>
+    <string name="action_toggle_pin_visibility_cd">Toggle PIN visibility</string>
+    <string name="action_dismiss_cd">Dismiss</string>
+    <string name="share_target_hide">Hide</string>
+    <string name="share_hiding_title">Hiding in Vaultix…</string>
+    <string name="share_hiding_progress">Moving %1$d of %2$d into private vault</string>
+    <string name="share_deleting_title">Remove original</string>
+    <string name="share_deleting_subtitle">Confirm system prompt to remove the original from your device.</string>
+    <string name="share_permission_subtitle">Allow media access so Vaultix can delete the original file from your gallery.</string>
+    <string name="share_hidden_toast_single">Hidden in Vaultix</string>
+    <string name="share_hidden_toast_plural">%1$d items hidden in Vaultix</string>
+    <string name="share_saved_original_kept_title">Saved in Vaultix</string>
+    <string name="share_saved_original_kept_body">Hidden safely inside your vault, but the original is still on your device.</string>
+    <string name="share_keep_original">Keep Original</string>
+    <string name="share_delete_original">Delete Original</string>
+    <string name="share_unsupported_media">No supported photos or videos found to hide.</string>
+    <string name="vault_home">Home</string>
+</resources>
