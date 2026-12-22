@@ -1,0 +1,71 @@
+name: Android CI Build & Test
+
+on:
+  push:
+    branches: [ main, "release/*", "feature/*" ]
+  pull_request:
+    branches: [ main, "release/*" ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Accept Android SDK Licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+
+      - name: Generate Ephemeral Debug Keystore for CI Signing
+        run: |
+          if [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v \
+              -keystore debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Run Unit Tests & Quality Gate
+        run: |
+          ./gradlew :app:testDebugUnitTest \
+            --tests com.example.PinHasherTest \
+            --tests com.example.AttemptTrackerTest \
+            --tests com.example.VaultAnalyticsTest \
+            --tests com.example.FormattersTest \
+            --tests com.example.VaultFileStoreStreamTest
+
+      - name: Generate JaCoCo Core Logic Coverage Report
+        run: ./gradlew :app:jacocoCoreLogicReport
+
+      - name: Build Debug APK
+        run: ./gradlew :app:assembleDebug
+
+      - name: Upload Coverage Report Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-coverage-report
+          path: app/build/reports/jacoco/coreLogic/html/
+
+      - name: Upload Debug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vaultix-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
