@@ -11,3 +11,4 @@ Preconditions, postconditions, and invariants are documented in Javadoc and enfo
 | 5 | `Formatters.formatFileSize(long bytes)` | `bytes >= 0`; negative input throws `IllegalArgumentException`. | Returned formatted string (`B`/`KB`/`MB`/`GB`) is guaranteed non-null and non-empty (`assert formatted != null && !formatted.isEmpty()`). |
 
 All five specifications are directly verified by automated JUnit tests in `PinHasherTest`, `AttemptTrackerTest`, `VaultFileStoreStreamTest`, `VaultAnalyticsTest`, and `FormattersTest`.
+*Verified by:* Muhammad Saqib (@its-muhammad-saqib) — PinHasher, Pattern Lock, Decoy Mode & AttemptTracker specs reviewed.
