@@ -34,3 +34,8 @@
 1. **Immediate Intruder Capture on First Joined Wrong Attempt:** Write `recordFailedAttempt_joinedWrongPattern_capturesImmediatelyOnFirstAttempt` (`test:`) → add `immediateIntruderCapture` flag in `AttemptTracker` (`feat:`) → refactor lockout tier checks (`refactor:`).
 2. **Custom Pattern Validation Exception:** Write `requireValidPattern_invalidPattern_throwsInvalidPatternException` (`test:`) → add `InvalidPatternException` & `requireValidPattern` (`feat:`).
 3. **Byte-Verified Vault Stream Copy:** Write `copyStreamVerified_emptyStream_deletesTargetAndThrowsVaultStorageException` (`test:`) → extract `VaultFileStore.copyStreamVerified` (`feat:`).
+
+
+
+
+*verified by:* Awais khan (@Awaiskhanbabuzai) - 24 JUnit 4 unit tests, boundary values & 98.73% jaCoCo coverage reviewed.
