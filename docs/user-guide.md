@@ -18,3 +18,5 @@
 ## 4. Settings & Customization
 - Tap **Settings** on the floating dock (the center button smoothly morphs to **Home** to return).
 - Switch between **Light**, **Pure-Black Dark**, and **System** themes, toggle **Haptic Feedback** and **Sound Effects**, adjust **Auto-Lock Timeout**, review **Unlock Captures**, or change your pattern anytime.
+
+Verified By: Muhammad Ahsan Khan(@Muhammad-Ahsan-Khan)-Media Hiding, Google Photos Share Target, Restore and UI guide reviewed.
